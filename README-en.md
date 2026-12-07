@@ -2,7 +2,7 @@
   <h1>🎓 UniversityWorks</h1>
   <p><b>Unified portfolio of academic challenges, term papers, and laboratory assignments.</b></p>
   
-  [![Tecnologias](https://img.shields.io/badge/Tech_Stack-C++_|_Java_|_Go_|_Web-blue?style=for-the-badge)]()
+  [![Tecnologias](https://img.shields.io/badge/Tech_Stack-C++_|_Java_|_Go_|_Python_|_Web-blue?style=for-the-badge)]()
   [![Status](https://img.shields.io/badge/Status-Under_Development-success?style=for-the-badge)]()
 
   <br>
@@ -26,6 +26,7 @@ This repository holds all the knowledge acquired throughout the terms in various
 | :--- | :--- | :---: | :---: |
 | **OOP: Car Rental API** | Complete REST API simulating a real car rental business (management, billing, asset depreciation). | `Java`, `Spring Boot` | [👉 Access](./CarRentPOOJava) |
 | **Computer Graphics** | Studies on rendering, visual algorithms, and geometric transformations. | `C++`, `OpenGL` | [👉 Access](./ComputerGraphics) |
+| **DIP: Coin Recognition** | Digital Image Processing final project: counts the coins in a photo, recognizes each value and sums the total in reais (Otsu, morphology, Watershed, Hough). | `Python`, `OpenCV` | [👉 Access](./CoinRecognitionPDI) |
 | **Data Structures (Go)**| Core implementations and exercises focusing on trees, lists, and stacks written in Go. | `Go` | [👉 Access](./DataStructureGO) |
 | **Programming Lab - 2nd Term**| Analytical and practical code resolutions for programming and physics assignment lists. | `C++`, `Python` | [👉 Access](./ProgrammingLabPy) |
 | **Data Structures Final Work** | Major project applied as the final evaluation for the Data Structures class. | `C++` | [👉 Access](./DataStructureFinal) |

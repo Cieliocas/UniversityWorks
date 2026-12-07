@@ -1,0 +1,415 @@
+% Relatório final de Processamento Digital de Imagens (UFPI) — formato SBC.
+% Compilar com XeLaTeX (usa as fontes Times New Roman, Helvetica e Courier New
+% do sistema; se não existirem, cai para clones livres):
+%     tectonic relatorio.tex        (ou: xelatex relatorio.tex, duas vezes)
+\documentclass[12pt,a4paper]{article}
+
+% ---------------------------------------------------------------- formato SBC
+\usepackage[a4paper,top=3.5cm,bottom=2.5cm,left=3cm,right=3cm,
+            headheight=0pt,headsep=0pt,footskip=0pt]{geometry}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\setmathfont{texgyretermes-math.otf}
+\IfFontExistsTF{Helvetica}{\setsansfont{Helvetica}}{\setsansfont{TeX Gyre Heros}}
+\IfFontExistsTF{Courier New}{\setmonofont{Courier New}}{\setmonofont{TeX Gyre Cursor}}
+\usepackage[brazil]{babel}
+\usepackage{titlesec,caption,booktabs,makecell,graphicx,tikz,enumitem,microtype}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{positioning,arrows.meta}
+\graphicspath{{../resultados/figuras/}}
+
+\pagestyle{empty}                       % sem cabeçalho, rodapé ou numeração
+\linespread{1}
+\setlength{\parskip}{6pt}               % 6 pt antes de cada parágrafo
+\setlength{\parindent}{1.27cm}          % recuo dos parágrafos seguintes
+\titleformat{\section}{\fontsize{13}{15}\selectfont\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\fontsize{12}{14}\selectfont\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{12pt}{0pt}
+\titlespacing*{\subsection}{0pt}{12pt}{0pt}
+\captionsetup{font={footnotesize,bf,sf},labelsep=period,justification=centering,skip=4pt}
+\setlist{itemsep=0pt,topsep=0pt,parsep=0pt,leftmargin=1.27cm}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.85}
+
+% resumo e abstract: itálico, recuo de 0,8 cm dos dois lados
+\newenvironment{resumo}[1]{\list{}{\leftmargin=0.8cm\rightmargin=0.8cm}%
+  \item\relax\itshape\textbf{#1}\ }{\endlist}
+
+% referências no estilo SBC (autor-data, sem rótulos na lista)
+\makeatletter
+\renewcommand\@biblabel[1]{}
+\renewenvironment{thebibliography}[1]{%
+  \section*{Referências}%
+  \list{}{\leftmargin=1.27cm\itemindent=-1.27cm\labelwidth=0pt\labelsep=0pt
+          \itemsep=6pt\parsep=0pt}\sloppy}{\endlist}
+\makeatother
+
+\newcommand{\Lab}{L$^*$a$^*$b$^*$}
+
+\begin{document}
+
+\begin{center}
+  {\fontsize{16}{19}\selectfont\bfseries Contagem e Reconhecimento Automático de Moedas\\
+   com Técnicas Clássicas de Processamento Digital de Imagens\par}
+  \vspace{12pt}
+  {\bfseries Franciélio Evangelista dos Santos Castro, José Felipe Lopes da Paz\par}
+  \vspace{6pt}
+  Departamento de Computação -- Universidade Federal do Piauí (UFPI)\\
+  Teresina -- PI -- Brasil\par
+  \vspace{6pt}
+  {\fontsize{10}{12}\selectfont\ttfamily francielioevangelista@ufpi.edu.br\par}
+\end{center}
+
+\begin{resumo}{Resumo.}
+Este trabalho apresenta um sistema que conta as moedas de uma foto, reconhece o valor de cada
+uma e calcula o total em reais com técnicas clássicas de processamento de imagens e uma tampa
+de caneta como referência de escala. Comparamos duas detecções: (A) bordas, Otsu, morfologia,
+distância e Watershed; e (B) transformada de Hough. O sistema final usa os centros do Hough
+como marcadores do Watershed e classifica as moedas por diâmetro e cor. Em 18 fotos (129
+moedas), detectou 94,6\% das moedas sem falsos positivos, classificou corretamente 95,9\% das
+detectadas e acertou o total em 12 fotos (erro médio de R\$~0,11).
+\end{resumo}
+
+\begin{resumo}{Abstract.}
+This work presents a system that counts the coins in a photo, recognizes the value of each
+coin and computes the total in reais with classical image processing techniques and a pen cap
+as scale reference. We compare two detection approaches: (A) edges, Otsu, morphology, distance
+and Watershed; and (B) the Hough transform. The final system uses the Hough centers as
+Watershed markers and classifies the coins by diameter and color. On 18 photos (129 coins), it
+detected 94.6\% of the coins with no false positives, correctly classified 95.9\% of the
+detected ones and found the exact total in 12 photos (mean error of R\$~0.11).
+\end{resumo}
+
+% ============================================================================
+\section{Introdução}
+
+Contar moedas é trivial para uma pessoa, mas, para um sistema de visão computacional, exige
+separar os objetos do fundo e uns dos outros, medir tamanhos em unidades físicas e lidar com
+variações de iluminação e cor~\cite{gonzalez}. Este trabalho informa, para cada foto, quantas
+moedas há, o valor de cada uma e o total em reais. As moedas da segunda família do
+Real~\cite{bcb} diferem em diâmetro e cor: 5 centavos (22~mm, cobre), 10 centavos (20~mm,
+dourada), 25 centavos (25~mm, dourada), 50 centavos (23~mm, prateada) e 1 real (27~mm,
+bicolor); a de 1 centavo, fora de produção desde 2004, foi excluída. Como o diâmetro em pixels
+depende da distância da câmera, cada foto inclui uma tampa de caneta preta como referência de
+escala. Comparamos a segmentação por limiarização e Watershed (abordagem~A) com a transformada
+de Hough (abordagem~B) e as combinamos no sistema final, sem treinar modelos. Código, fotos e
+gabarito estão disponíveis
+online\footnote{\href{https://github.com/Cieliocas/UniversityWorks/tree/master/CoinRecognitionPDI}{\texttt{github.com/Cieliocas/UniversityWorks/tree/master/CoinRecognitionPDI}}}.
+
+% ============================================================================
+\section{Fundamentação Teórica}
+
+\textbf{Filtragem, bordas e Otsu.} O filtro Gaussiano atenua ruído e texturas finas, e a
+magnitude do gradiente de Sobel, $\sqrt{G_x^2+G_y^2}$, destaca as bordas~\cite{gonzalez}. O
+método de Otsu~\cite{otsu} escolhe o limiar que maximiza a variância entre as classes,
+$\sigma_B^2=\omega_0\,\omega_1\,(\mu_0-\mu_1)^2$ (proporções $\omega_i$ e médias $\mu_i$).
+
+\textbf{Morfologia, distância e Watershed.} A abertura remove estruturas menores que o
+elemento estruturante, o fechamento fecha lacunas e a \textit{black-hat} (fechamento menos a
+imagem) realça objetos escuros e estreitos~\cite{soille}. A transformada de distância tem
+máximos nos centros dos objetos; o Watershed~\cite{beucher} inunda a imagem, vista como relevo,
+a partir de marcadores, e os encontros das bacias separam os objetos.
+
+\textbf{Hough e descritores.} Na transformada de Hough, cada pixel de borda vota nos círculos
+$(x-a)^2+(y-b)^2=r^2$ que passam por ele, e os picos do acumulador indicam os
+círculos~\cite{duda}. A variante do gradiente~\cite{yuen}, do OpenCV~\cite{opencv}, vota só
+na direção do gradiente das bordas obtidas pelo detector de Canny~\cite{canny}. Os descritores
+são o diâmetro equivalente $d=\sqrt{4A/\pi}$, a circularidade $C=4\pi A/P^2$ (área $A$,
+perímetro $P$) e a cor em HSV e em \Lab{} (a$^*$: do verde ao vermelho; b$^*$: do azul ao
+amarelo).
+
+% ============================================================================
+\section{Metodologia}
+
+Tiramos 18 fotos com um celular (4080$\times$3060 pixels), de cima, sobre lençol estampado,
+tecido branco, madeira envernizada e papelão, com moedas separadas (7 fotos), encostadas (2) e
+sobrepostas (9): de 5 a 9 moedas por foto, 129 no total. Anotamos à mão o centro, o raio e o
+valor de cada moeda (gabarito). O processamento usa a imagem reduzida a 1/4
+(1020$\times$765). A Figura~\ref{fig:fluxo} resume o sistema.
+
+\begin{figure}[ht]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\sffamily\scriptsize, >={Stealth[length=1.8mm]},
+  caixa/.style={draw=black!65, rounded corners=2pt, fill=black!4, align=center,
+                text width=2.45cm, minimum height=1.0cm, inner sep=2pt},
+  ramo/.style={caixa, text width=4.15cm, minimum height=0.85cm, fill=black!9},
+  seta/.style={->, draw=black!70, semithick}]
+  \node[caixa] (foto) at (1.25,0) {Foto do celular\\(com tampa de caneta)};
+  \node[caixa] (pre)  at (4.25,0) {Redução 1/4\\+ filtro Gaussiano};
+  \node[caixa] (esc)  at (7.25,0) {Tampa: black-hat,\\Otsu, morfologia\\$\Rightarrow$ escala px/mm};
+  \node[ramo]  (A)    at (12.0,0.52) {\textbf{A:} Sobel (Lab) $\to$ Otsu $\to$ morfologia $\to$ distância $\to$ Watershed};
+  \node[ramo]  (B)    at (12.0,-0.52) {\textbf{B:} Hough para círculos\\(raios limitados pela escala)};
+  \node[caixa, fill=black!14, text width=4.15cm] (C) at (12.0,-1.9) {\textbf{A+B:} Watershed com marcadores\\nos centros do Hough};
+  \node[caixa] (D) at (7.25,-1.9) {Descritores: diâmetro,\\circularidade, cor\\(HSV e Lab)};
+  \node[caixa] (E) at (4.25,-1.9) {Classificação por\\regras + auto-\\calibração da escala};
+  \node[caixa] (F) at (1.25,-1.9) {Contagem e\\valor total (R\$)};
+  \draw[seta] (foto) -- (pre);
+  \draw[seta] (pre) -- (esc);
+  \draw[seta] (esc.east) -- ++(0.25,0) |- (A.west);
+  \draw[seta] (esc.east) -- ++(0.25,0) |- (B.west);
+  \draw[seta] (B) -- node[right, font=\sffamily\tiny]{centros} (C);
+  \draw[seta] (A.east) -- ++(0.15,0) |- node[pos=0.25, right, font=\sffamily\tiny]{gradiente} (C.east);
+  \draw[seta] (C) -- (D);
+  \draw[seta] (D) -- (E);
+  \draw[seta] (E) -- (F);
+\end{tikzpicture}}
+\caption{Fluxograma do sistema. As abordagens A e B foram avaliadas separadamente e combinadas
+no sistema final (A+B).}
+\label{fig:fluxo}
+\end{figure}
+
+\subsection{Pré-processamento e escala}
+
+Um filtro Gaussiano ($\sigma=2$) atenua o ruído e a textura. A tampa é realçada pela
+\textit{black-hat} (disco de raio 35 pixels), que destaca objetos escuros e estreitos e ignora
+sombras largas, seguida de Otsu, abertura e fechamento. O componente mais alongado
+(comprimento/largura~$\geq 3{,}5$) fora da borda da foto é a tampa; seu comprimento $\ell$,
+medido pelo retângulo de área mínima, dá a escala $s=\ell/58{,}4$~px/mm (comprimento estimado
+numa foto de moedas separadas). Todos os tamanhos do sistema são definidos em milímetros.
+
+\subsection{Abordagem A: limiarização, morfologia e Watershed}
+
+O gradiente de Sobel, somado nos canais \Lab{} para que a borda apareça tanto por brilho
+quanto só por cor (moeda dourada sobre papelão), é limiarizado por Otsu. O fechamento liga
+contornos interrompidos, o preenchimento de buracos gera discos sólidos e a abertura (disco de
+metade do raio mínimo) remove a textura do fundo; componentes na borda da foto ou pequenos
+demais são descartados. Os máximos da transformada de distância são os marcadores do Watershed
+sobre o negativo da distância (Figura~\ref{fig:etapas}), e regiões fora da faixa de tamanho ou
+com circularidade abaixo de 0,55 são rejeitadas.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_etapas_watershed_linha.jpg}
+\caption{Etapas intermediárias da abordagem A em moedas encostadas. Em (e), o aglomerado da
+esquerda tem um único máximo da distância, e o Watershed (f) não separa essas moedas.}
+\label{fig:etapas}
+\end{figure}
+
+\subsection{Abordagem B: transformada de Hough}
+
+O \texttt{HoughCircles} do OpenCV é aplicado à imagem em cinza filtrada pela mediana
+(5$\times$5), com raios limitados pela escala a 9,2--15~mm: abaixo da moeda de 10 centavos e
+acima do núcleo prateado da de 1 real ($\approx$8,6~mm). O limiar do Canny é 80, e o do
+acumulador (\texttt{param2}~=~24) é o menor sem falsos positivos na varredura da
+Figura~\ref{fig:varredura}a. Uma supressão de não máximos elimina círculos com centro a menos de
+$0{,}55r$ de outro mais votado.
+
+\subsection{Sistema combinado (A+B)}
+
+Um círculo não diz que parte da moeda está visível. Por isso, cada círculo do Hough gera o
+marcador de um Watershed sobre o gradiente da abordagem A --- o disco de raio $0{,}8r$ menos os
+pixels compartilhados com outros discos ---, com a inundação restrita à união dos círculos
+(Figura~\ref{fig:marcadores}). Só as zonas de sobreposição ficam em disputa, e a fronteira se
+acomoda na borda da moeda de cima; a cor é medida nessa parte visível.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.86\textwidth]{fig_marcadores.jpg}
+\caption{Sistema combinado em moedas sobrepostas: os círculos do Hough geram os marcadores, e o
+Watershed sobre o gradiente separa a parte visível de cada moeda.}
+\label{fig:marcadores}
+\end{figure}
+
+\subsection{Descritores e classificação}
+
+Medimos o diâmetro (pelo raio do círculo) e a mediana da cor no interior (até $0{,}85r$), no
+centro (até $0{,}45r$) e no anel ($0{,}75r$ a $0{,}92r$). As regras são, nesta ordem:
+\begin{enumerate}
+\item \textbf{Bicolor $\to$ 1 real}, se o anel for bem mais amarelo que o centro
+      ($\Delta b^*\geq 8$).
+\item \textbf{Prateada $\to$ 50 centavos}. Como o balanço de branco automático do celular muda
+      as cores entre fotos, limiares fixos de saturação ou matiz falham
+      (Figura~\ref{fig:descritores}b); usamos o índice de calor a$^*$+b$^*$ (alto no bronze e no
+      cobre, quase nulo no aço inox), limiarizado por Otsu entre as moedas da foto.
+\item \textbf{Douradas}: distância mínima aos protótipos (diâmetro, índice de cobre) de 10
+      centavos (20~mm), 5 centavos (22~mm, mais avermelhada) e 25 centavos (25~mm); o índice de
+      cobre é o a$^*$ da moeda menos a mediana do a$^*$ das douradas da foto.
+\end{enumerate}
+
+Por fim, a mediana das escalas sugeridas pelas moedas (diâmetro em pixels dividido pelo
+oficial) substitui a escala da tampa e a classificação é refeita (auto-calibração). Na
+avaliação, detecções e gabarito são pareados pelo algoritmo húngaro, com tolerância de meio raio
+entre os centros.
+
+% ============================================================================
+\section{Resultados e Discussão}
+
+\subsection{Detecção: abordagem A \texorpdfstring{$\times$}{x} abordagem B}
+
+A Tabela~\ref{tab:metodos} resume o desempenho (``classe correta'' se refere às moedas
+detectadas e ``fim a fim'' às 129 do gabarito). A abordagem A funciona com moedas separadas
+(75\% de revocação), mas moedas que se tocam formam uma só região com um único máximo de
+distância (Figura~\ref{fig:etapas}e), e o Watershed não as separa; com moedas sobrepostas, a
+revocação cai a 18,8\% (Tabela~\ref{tab:condicoes}). O Hough não depende de separar objeto e
+fundo --- cada moeda vota no próprio centro, mesmo parcialmente coberta --- e detectou 94,6\%
+das moedas sem falsos positivos, em cerca de 0,2~s por foto (compare as
+Figuras~\ref{fig:etapas} e~\ref{fig:marcadores}). B e A+B têm números iguais: a contagem e os
+diâmetros vêm do Hough, e medir a cor só na parte visível não mudou nenhuma classificação neste
+conjunto; o ganho do Watershed com marcadores é delimitar essa parte visível.
+
+\begin{table}[ht]
+\centering
+\caption{Desempenho nas 18 fotos (129 moedas).}
+\label{tab:metodos}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccc}
+\toprule
+Método & Precisão & Revocação & \makecell{Contagem\\exata} & \makecell{Classe\\correta} & \makecell{Fim\\a fim} & \makecell{Total\\exato} & \makecell{Erro\\médio} \\
+\midrule
+A: Otsu + Watershed    & 98,3\% & 45,7\% & 5/18  & 81,4\% & 37,2\% & 4/18  & R\$ 1,64 \\
+B: Hough               & 100\%  & 94,6\% & 13/18 & 95,9\% & 90,7\% & 12/18 & R\$ 0,11 \\
+\textbf{A+B (final)}   & \textbf{100\%} & \textbf{94,6\%} & \textbf{13/18} & \textbf{95,9\%} & \textbf{90,7\%} & \textbf{12/18} & \textbf{R\$ 0,11} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Classificação}
+
+O diâmetro medido fica a cerca de 1~mm do oficial (Figura~\ref{fig:descritores}a), separando
+10 e 25 centavos e 1 real; 5 e 50 centavos diferem só 1~mm, mas têm cores opostas. A
+saturação HSV varia tanto entre fotos que prateadas de uma foto são mais saturadas que douradas
+de outra (b); já o calor relativo ao limiar da própria foto separa as famílias com uma exceção
+(c), e $\Delta b^*$ isola a bicolor (d). Das 122 moedas detectadas, 117 (95,9\%) foram bem
+classificadas (Figura~\ref{fig:varredura}b). Os erros recaem na moeda de 5 centavos (precisão
+de 77,8\%), que recebeu duas de 10 e duas de 25 centavos: ela fica entre as duas em diâmetro, e
+a de 25 escurecida tem cor de cobre.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.78\textwidth]{fig_descritores.png}
+\caption{Descritores das 122 moedas detectadas, pela classe verdadeira: (a) diâmetro (traço:
+valor oficial); (b) saturação HSV; (c) índice de calor menos o limiar de Otsu da foto;
+(d) $\Delta b^*$ entre anel e centro (tracejado: limiar 8).}
+\label{fig:descritores}
+\end{figure}
+
+
+\subsection{Valor total e casos de falha}
+
+O total foi exato em 12 das 18 fotos (10 de 11 em tecido branco e papelão), com erro médio de
+R\$~0,11, ou 3,5\% do valor (Figura~\ref{fig:totais}); a abordagem A acertou 4, com erro médio
+de R\$~1,64. Os erros sempre subestimam o total: não houve falsos positivos, e as moedas
+perdidas pesam mais que as trocas de classe.
+
+\begin{figure}[ht]
+\centering
+\hfill\begin{minipage}[b]{0.41\textwidth}\centering
+  \includegraphics[width=\textwidth]{fig_varredura_hough.png}\\
+  {\sffamily\footnotesize (a)}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.34\textwidth}\centering
+  \includegraphics[width=\textwidth]{fig_matriz_confusao.png}\\
+  {\sffamily\footnotesize (b)}
+\end{minipage}\hfill\hbox{}
+\caption{(a) Precisão e revocação do Hough pelo limiar do acumulador. (b) Matriz de confusão
+do sistema final (``---'': moeda não detectada ou falso positivo).}
+\label{fig:varredura}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}[c]{0.56\textwidth}\centering
+  \captionof{table}{Resultados por condição: abordagem A $\times$ sistema final (A+B).}
+  \label{tab:condicoes}
+  \footnotesize
+  \setlength{\tabcolsep}{2.6pt}
+  \begin{tabular}{lcccccc}
+  \toprule
+  & & & \multicolumn{2}{c}{Revocação} & \multicolumn{2}{c}{Total exato} \\
+  \cmidrule(lr){4-5}\cmidrule(lr){6-7}
+  Condição & Fotos & Moedas & A & A+B & A & A+B \\
+  \midrule
+  Lençol        & 4 & 26 & 73,1\% & 92,3\% & 2/4 & 2/4 \\
+  Tecido branco & 7 & 50 & 54,0\% & 100\%  & 2/7 & 7/7 \\
+  Madeira       & 3 & 23 & 26,1\% & 78,3\% & 0/3 & 0/3 \\
+  Papelão       & 4 & 30 & 23,3\% & 100\%  & 0/4 & 3/4 \\
+  \midrule
+  Separadas     & 7 & 44 & 75,0\% & 97,7\% & 4/7 & 6/7 \\
+  Encostadas    & 2 & 16 & 81,3\% & 100\%  & 0/2 & 2/2 \\
+  Sobrepostas   & 9 & 69 & 18,8\% & 91,3\% & 0/9 & 4/9 \\
+  \bottomrule
+  \end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.37\textwidth}\centering
+  \includegraphics[width=\textwidth]{fig_totais.png}
+  \captionof{figure}{Valor total previsto e real em cada foto.}
+  \label{fig:totais}
+\end{minipage}
+\end{figure}
+
+
+Na Figura~\ref{fig:falhas}: (a) na madeira envernizada, o reflexo reduz o contraste das bordas
+e o Hough perde moedas; (b) o brilho desloca a borda e o raio estimado, e 2~mm trocam 10 por 5
+centavos; (c) moedas quase cobertas têm pouca borda e não atingem o limiar do acumulador;
+(d) moedas de 25 centavos escurecidas têm borda fraca e cor de cobre e, com o raio subestimado,
+viram 5 centavos. Sombras largas não atrapalharam, e o erro de até 7\% da escala da tampa foi
+corrigido pela auto-calibração.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\textwidth]{fig_falhas.jpg}
+\caption{Casos de falha do sistema final. Círculos tracejados: moedas não detectadas.}
+\label{fig:falhas}
+\end{figure}
+
+% ============================================================================
+\section{Conclusão}
+
+Com técnicas clássicas --- filtragem, realce de bordas, Otsu, morfologia, transformada de
+distância, Watershed, Hough e descritores de forma e cor ---, o sistema reconheceu corretamente
+90,7\% das 129 moedas e acertou o total de 12 das 18 fotos. O Hough com raios limitados pela
+referência foi muito mais robusto que a limiarização com Watershed para moedas que se tocam ou
+se sobrepõem (revocação de 94,6\% contra 45,7\%), e a cor precisou ser interpretada em relação
+às moedas da mesma foto, por causa do balanço de branco automático. As limitações são o
+conjunto pequeno e o ajuste dos parâmetros nas próprias fotos da avaliação. Trabalhos futuros:
+iluminação difusa, referência medida com paquímetro e ajuste de elipses ao contorno visível.
+
+\begin{thebibliography}{99}
+
+\bibitem[Banco Central do Brasil]{bcb}
+Banco Central do Brasil. Segunda família do Real: moedas. Disponível em:
+\mbox{\url{https://www.bcb.gov.br}}.
+
+\bibitem[Beucher e Meyer 1993]{beucher}
+Beucher, S. e Meyer, F. (1993). The morphological approach to segmentation: the watershed
+transformation. In Dougherty, E.~R., editor, \textit{Mathematical Morphology in Image
+Processing}, p. 433--481. Marcel Dekker.
+
+\bibitem[Bradski 2000]{opencv}
+Bradski, G. (2000). The OpenCV Library. \textit{Dr. Dobb's Journal of Software Tools}.
+
+\bibitem[Canny 1986]{canny}
+Canny, J. (1986). A computational approach to edge detection. \textit{IEEE Transactions on
+Pattern Analysis and Machine Intelligence}, 8(6):679--698.
+
+\bibitem[Duda e Hart 1972]{duda}
+Duda, R.~O. e Hart, P.~E. (1972). Use of the Hough transformation to detect lines and curves
+in pictures. \textit{Communications of the ACM}, 15(1):11--15.
+
+\bibitem[Gonzalez e Woods 2018]{gonzalez}
+Gonzalez, R.~C. e Woods, R.~E. (2018). \textit{Digital Image Processing}. Pearson, 4ª
+edição.
+
+\bibitem[Otsu 1979]{otsu}
+Otsu, N. (1979). A threshold selection method from gray-level histograms. \textit{IEEE
+Transactions on Systems, Man, and Cybernetics}, 9(1):62--66.
+
+\bibitem[Soille 2003]{soille}
+Soille, P. (2003). \textit{Morphological Image Analysis: Principles and Applications}.
+Springer, 2ª edição.
+
+\bibitem[Yuen et al. 1990]{yuen}
+Yuen, H.~K., Princen, J., Illingworth, J. e Kittler, J. (1990). Comparative study of Hough
+transform methods for circle finding. \textit{Image and Vision Computing}, 8(1):71--77.
+
+\end{thebibliography}
+
+\end{document}

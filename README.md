@@ -2,7 +2,7 @@
   <h1>🎓 UniversityWorks</h1>
   <p><b>Portfólio unificado de desafios, trabalhos e laboratórios acadêmicos.</b></p>
   
-  [![Tecnologias](https://img.shields.io/badge/Tech_Stack-C++_|_Java_|_Go_|_Web-blue?style=for-the-badge)]()
+  [![Tecnologias](https://img.shields.io/badge/Tech_Stack-C++_|_Java_|_Go_|_Python_|_Web-blue?style=for-the-badge)]()
   [![Status](https://img.shields.io/badge/Status-Em_Desenvolvimento-success?style=for-the-badge)]()
 
   <br>
@@ -26,6 +26,7 @@ Este repositório agrupa o conhecimento adquirido durante os períodos em divers
 | :--- | :--- | :---: | :---: |
 | **POO: API Locadora** | API REST completa simulando operações reais de uma locadora de veículos (gerenciamento, faturamento, depreciação). | `Java`, `Spring Boot` | [👉 Acessar](./CarRentPOOJava) |
 | **Computação Gráfica** | Estudos, rendering, algoritmos visuais e aplicações de transformações geométricas. | `C++`, `OpenGL` | [👉 Acessar](./ComputerGraphics) |
+| **PDI: Reconhecimento de Moedas** | Trabalho final de Processamento Digital de Imagens: conta as moedas de uma foto, reconhece o valor de cada uma e soma o total em reais (Otsu, morfologia, Watershed, Hough). | `Python`, `OpenCV` | [👉 Acessar](./CoinRecognitionPDI) |
 | **Estruturas de Dados (Go)**| Exercícios e implementações fundamentais de árvores, listas e pilhas na linguagem Go. | `Go` | [👉 Acessar](./DataStructureGO) |
 | **Laboratório - 2º Período**| Resoluções analíticas e práticas de listas de exercícios de programação e física. | `C++`, `Python` | [👉 Acessar](./ProgrammingLabPy) |
 | **Trabalho Final de ED** | Projeto aplicado como avaliação central da disciplina de Estruturas de Dados. | `C++` | [👉 Acessar](./DataStructureFinal) |

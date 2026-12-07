@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+# saídas avulsas do contar_moedas.py
+resultados/*_resultado.jpg
+# arquivos auxiliares do LaTeX
+relatorio/*.aux
+relatorio/*.log
+relatorio/*.out
+relatorio/*.toc
+relatorio/*.synctex.gz
+relatorio/*.fdb_latexmk
+relatorio/*.fls
+relatorio/*.bbl
+relatorio/*.blg
+# figuras intermediárias dos slides (geradas por apresentacao/gerar_apresentacao.py)
+apresentacao/figuras/

@@ -1,0 +1,229 @@
+{
+  "watershed": {
+    "nome": "A: Otsu + Watershed",
+    "fotos": 18,
+    "moedas": 129,
+    "vp": 59,
+    "fp": 1,
+    "fn": 70,
+    "precisao": 0.9833,
+    "revocacao": 0.4574,
+    "f1": 0.6243,
+    "contagem_exata": 5,
+    "classe_correta": 48,
+    "acuracia_classificacao": 0.8136,
+    "acuracia_fim_a_fim": 0.3721,
+    "total_exato": 4,
+    "erro_medio_absoluto_reais": 1.642,
+    "erro_relativo_medio": 0.5024,
+    "tempo_medio_s": 0.195
+  },
+  "hough": {
+    "nome": "B: Hough",
+    "fotos": 18,
+    "moedas": 129,
+    "vp": 122,
+    "fp": 0,
+    "fn": 7,
+    "precisao": 1.0,
+    "revocacao": 0.9457,
+    "f1": 0.9721,
+    "contagem_exata": 13,
+    "classe_correta": 117,
+    "acuracia_classificacao": 0.959,
+    "acuracia_fim_a_fim": 0.907,
+    "total_exato": 12,
+    "erro_medio_absoluto_reais": 0.111,
+    "erro_relativo_medio": 0.0349,
+    "tempo_medio_s": 0.217
+  },
+  "combinado": {
+    "nome": "A+B: Hough + Watershed",
+    "fotos": 18,
+    "moedas": 129,
+    "vp": 122,
+    "fp": 0,
+    "fn": 7,
+    "precisao": 1.0,
+    "revocacao": 0.9457,
+    "f1": 0.9721,
+    "contagem_exata": 13,
+    "classe_correta": 117,
+    "acuracia_classificacao": 0.959,
+    "acuracia_fim_a_fim": 0.907,
+    "total_exato": 12,
+    "erro_medio_absoluto_reais": 0.111,
+    "erro_relativo_medio": 0.0349,
+    "tempo_medio_s": 0.249,
+    "por_classe": [
+      {
+        "classe": "5c",
+        "moedas": 17,
+        "previstas": 18,
+        "corretas": 14,
+        "precisao": 0.7778,
+        "revocacao": 0.8235
+      },
+      {
+        "classe": "10c",
+        "moedas": 24,
+        "previstas": 21,
+        "corretas": 21,
+        "precisao": 1.0,
+        "revocacao": 0.875
+      },
+      {
+        "classe": "25c",
+        "moedas": 34,
+        "previstas": 29,
+        "corretas": 29,
+        "precisao": 1.0,
+        "revocacao": 0.8529
+      },
+      {
+        "classe": "50c",
+        "moedas": 26,
+        "previstas": 27,
+        "corretas": 26,
+        "precisao": 0.963,
+        "revocacao": 1.0
+      },
+      {
+        "classe": "1R",
+        "moedas": 28,
+        "previstas": 27,
+        "corretas": 27,
+        "precisao": 1.0,
+        "revocacao": 0.9643
+      }
+    ]
+  },
+  "varredura_hough": [
+    {
+      "param2": 14,
+      "vp": 125,
+      "fp": 24,
+      "fn": 4,
+      "precisao": 0.8389,
+      "revocacao": 0.969,
+      "contagem_exata": 12
+    },
+    {
+      "param2": 16,
+      "vp": 125,
+      "fp": 12,
+      "fn": 4,
+      "precisao": 0.9124,
+      "revocacao": 0.969,
+      "contagem_exata": 13
+    },
+    {
+      "param2": 18,
+      "vp": 125,
+      "fp": 7,
+      "fn": 4,
+      "precisao": 0.947,
+      "revocacao": 0.969,
+      "contagem_exata": 15
+    },
+    {
+      "param2": 20,
+      "vp": 124,
+      "fp": 2,
+      "fn": 5,
+      "precisao": 0.9841,
+      "revocacao": 0.9612,
+      "contagem_exata": 16
+    },
+    {
+      "param2": 22,
+      "vp": 121,
+      "fp": 2,
+      "fn": 8,
+      "precisao": 0.9837,
+      "revocacao": 0.938,
+      "contagem_exata": 13
+    },
+    {
+      "param2": 24,
+      "vp": 122,
+      "fp": 0,
+      "fn": 7,
+      "precisao": 1.0,
+      "revocacao": 0.9457,
+      "contagem_exata": 13
+    },
+    {
+      "param2": 26,
+      "vp": 120,
+      "fp": 0,
+      "fn": 9,
+      "precisao": 1.0,
+      "revocacao": 0.9302,
+      "contagem_exata": 13
+    },
+    {
+      "param2": 28,
+      "vp": 117,
+      "fp": 0,
+      "fn": 12,
+      "precisao": 1.0,
+      "revocacao": 0.907,
+      "contagem_exata": 12
+    },
+    {
+      "param2": 30,
+      "vp": 114,
+      "fp": 0,
+      "fn": 15,
+      "precisao": 1.0,
+      "revocacao": 0.8837,
+      "contagem_exata": 11
+    },
+    {
+      "param2": 32,
+      "vp": 113,
+      "fp": 0,
+      "fn": 16,
+      "precisao": 1.0,
+      "revocacao": 0.876,
+      "contagem_exata": 11
+    },
+    {
+      "param2": 34,
+      "vp": 111,
+      "fp": 0,
+      "fn": 18,
+      "precisao": 1.0,
+      "revocacao": 0.8605,
+      "contagem_exata": 10
+    },
+    {
+      "param2": 36,
+      "vp": 109,
+      "fp": 0,
+      "fn": 20,
+      "precisao": 1.0,
+      "revocacao": 0.845,
+      "contagem_exata": 10
+    },
+    {
+      "param2": 38,
+      "vp": 105,
+      "fp": 0,
+      "fn": 24,
+      "precisao": 1.0,
+      "revocacao": 0.814,
+      "contagem_exata": 10
+    },
+    {
+      "param2": 40,
+      "vp": 103,
+      "fp": 0,
+      "fn": 26,
+      "precisao": 1.0,
+      "revocacao": 0.7984,
+      "contagem_exata": 10
+    }
+  ]
+}

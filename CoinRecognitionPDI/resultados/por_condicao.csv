@@ -1,0 +1,15 @@
+metodo,criterio,condicao,fotos,moedas,revocacao,precisao,acuracia_fim_a_fim,total_exato,erro_medio_absoluto_reais
+watershed,fundo,Lençol estampado,4,26,0.7308,1.0,0.6538,2,0.475
+watershed,fundo,Tecido branco,7,50,0.54,1.0,0.46,2,1.486
+watershed,fundo,Madeira,3,23,0.2609,1.0,0.2174,0,2.133
+watershed,fundo,Papelão,4,30,0.2333,0.875,0.1,0,2.713
+watershed,disposicao,Separadas,7,44,0.75,1.0,0.7045,4,0.721
+watershed,disposicao,Encostadas,2,16,0.8125,1.0,0.6875,0,0.6
+watershed,disposicao,Sobrepostas,9,69,0.1884,0.9286,0.087,0,2.589
+combinado,fundo,Lençol estampado,4,26,0.9231,1.0,0.9231,2,0.075
+combinado,fundo,Tecido branco,7,50,1.0,1.0,1.0,7,0.0
+combinado,fundo,Madeira,3,23,0.7826,1.0,0.6087,0,0.5
+combinado,fundo,Papelão,4,30,1.0,1.0,0.9667,3,0.05
+combinado,disposicao,Separadas,7,44,0.9773,1.0,0.9545,6,0.036
+combinado,disposicao,Encostadas,2,16,1.0,1.0,1.0,2,0.0
+combinado,disposicao,Sobrepostas,9,69,0.913,1.0,0.8551,4,0.194
